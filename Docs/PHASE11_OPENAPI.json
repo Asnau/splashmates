@@ -1,0 +1,1222 @@
+{
+  "openapi": "3.1.0",
+  "x-status": "superseded-by-fully-offline-direction-do-not-implement",
+  "x-superseded-by": "PHASE11_1A_OFFLINE_FEASIBILITY.md",
+  "info": {
+    "title": "SplashMates personalized avatars API proposal",
+    "version": "0.1.0-audit",
+    "description": "Milestone11.0 design only; no backend exists. Avatar/rig proof and explicit approval precede implementation. TTLs, limits, algorithms and schemas are proposed. Session bootstrap/refresh exceptions do not grant unauthenticated resource access."
+  },
+  "servers": [],
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ],
+  "paths": {
+    "/v1/sessions/guest": {
+      "post": {
+        "operationId": "createGuestSession",
+        "summary": "Create a new guest principal under bootstrap/IP abuse limits",
+        "description": "Unauthenticated new-principal bootstrap, not recovery of another guest. client_instance_id is not authentication. No provider secret or billable generation. Production abuse/age policy required.",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Create a new guest principal under bootstrap/IP abuse limits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tokens"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured error; 401 invalid/expired authentication; 404 absent or not owned; 409 state/idempotency conflict; 413 oversized; 422 invalid input; 429 quota/rate limit (Retry-After); 503 temporary unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestRegistration"
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/sessions/refresh": {
+      "post": {
+        "operationId": "refreshSession",
+        "summary": "Rotate and revoke reused refresh credentials",
+        "description": "Authenticate the opaque refresh credential, rotate atomically and detect reuse. Body must never be logged.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Rotate and revoke reused refresh credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tokens"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured error; 401 invalid/expired authentication; 404 absent or not owned; 409 state/idempotency conflict; 413 oversized; 422 invalid input; 429 quota/rate limit (Retry-After); 503 temporary unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/avatars/jobs": {
+      "post": {
+        "operationId": "createAvatarJob",
+        "summary": "Reserve quota and create an owner-scoped upload job",
+        "description": "Proposed contract only. Authenticated resource operations must check owner_id against token sub; another owner's identifier returns404. Never log sensitive request bodies, credentials or ticket URLs.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "description": "Owner+operation scoped key. Replays same request for 24h; changed request hash returns409."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Reserve quota and create an owner-scoped upload job",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCreated"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured error; 401 invalid/expired authentication; 404 absent or not owned; 409 state/idempotency conflict; 413 oversized; 422 invalid input; 429 quota/rate limit (Retry-After); 503 temporary unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/avatars/jobs/{id}/upload-complete": {
+      "post": {
+        "operationId": "completeAvatarUpload",
+        "summary": "Verify immutable uploaded object and queue once",
+        "description": "Proposed contract only. Authenticated resource operations must check owner_id against token sub; another owner's identifier returns404. Never log sensitive request bodies, credentials or ticket URLs.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "description": "Owner+operation scoped key. Replays same request for 24h; changed request hash returns409."
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Verify immutable uploaded object and queue once",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured error; 401 invalid/expired authentication; 404 absent or not owned; 409 state/idempotency conflict; 413 oversized; 422 invalid input; 429 quota/rate limit (Retry-After); 503 temporary unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadComplete"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/avatars/jobs/{id}": {
+      "get": {
+        "operationId": "getAvatarJob",
+        "summary": "Get actual state; no fabricated progress percentage",
+        "description": "Proposed contract only. Authenticated resource operations must check owner_id against token sub; another owner's identifier returns404. Never log sensitive request bodies, credentials or ticket URLs.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get actual state; no fabricated progress percentage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured error; 401 invalid/expired authentication; 404 absent or not owned; 409 state/idempotency conflict; 413 oversized; 422 invalid input; 429 quota/rate limit (Retry-After); 503 temporary unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/avatars/jobs/{id}/cancel": {
+      "post": {
+        "operationId": "cancelAvatarJob",
+        "summary": "Persist cancellation and discard late completion; Ready returns409",
+        "description": "Proposed contract only. Authenticated resource operations must check owner_id against token sub; another owner's identifier returns404. Never log sensitive request bodies, credentials or ticket URLs.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "description": "Owner+operation scoped key. Replays same request for 24h; changed request hash returns409."
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Persist cancellation and discard late completion; Ready returns409",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured error; 401 invalid/expired authentication; 404 absent or not owned; 409 state/idempotency conflict; 413 oversized; 422 invalid input; 429 quota/rate limit (Retry-After); 503 temporary unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/avatars": {
+      "get": {
+        "operationId": "listAvatars",
+        "summary": "List only caller-owned accepted or unaccepted records",
+        "description": "Proposed contract only. Authenticated resource operations must check owner_id against token sub; another owner's identifier returns404. Never log sensitive request bodies, credentials or ticket URLs.",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List only caller-owned accepted or unaccepted records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvatarList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured error; 401 invalid/expired authentication; 404 absent or not owned; 409 state/idempotency conflict; 413 oversized; 422 invalid input; 429 quota/rate limit (Retry-After); 503 temporary unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/avatars/{id}": {
+      "get": {
+        "operationId": "getAvatar",
+        "summary": "Get private metadata without public photo URLs",
+        "description": "Proposed contract only. Authenticated resource operations must check owner_id against token sub; another owner's identifier returns404. Never log sensitive request bodies, credentials or ticket URLs.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get private metadata without public photo URLs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Avatar"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured error; 401 invalid/expired authentication; 404 absent or not owned; 409 state/idempotency conflict; 413 oversized; 422 invalid input; 429 quota/rate limit (Retry-After); 503 temporary unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAvatar",
+        "summary": "Tombstone immediately and track asynchronous erasure",
+        "description": "Proposed contract only. Authenticated resource operations must check owner_id against token sub; another owner's identifier returns404. Never log sensitive request bodies, credentials or ticket URLs.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "description": "Owner+operation scoped key. Replays same request for 24h; changed request hash returns409."
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Tombstone immediately and track asynchronous erasure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Deletion"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured error; 401 invalid/expired authentication; 404 absent or not owned; 409 state/idempotency conflict; 413 oversized; 422 invalid input; 429 quota/rate limit (Retry-After); 503 temporary unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/avatars/{id}/accept": {
+      "post": {
+        "operationId": "acceptAvatar",
+        "summary": "Accept validated result; idempotent; does not begin round",
+        "description": "Proposed contract only. Authenticated resource operations must check owner_id against token sub; another owner's identifier returns404. Never log sensitive request bodies, credentials or ticket URLs.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "description": "Owner+operation scoped key. Replays same request for 24h; changed request hash returns409."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Accept validated result; idempotent; does not begin round",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Avatar"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured error; 401 invalid/expired authentication; 404 absent or not owned; 409 state/idempotency conflict; 413 oversized; 422 invalid input; 429 quota/rate limit (Retry-After); 503 temporary unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/avatars/{id}/download": {
+      "get": {
+        "operationId": "getAvatarDownloadTicket",
+        "summary": "Authorize a five-minute asset capability and signed manifest",
+        "description": "Proposed contract only. Authenticated resource operations must check owner_id against token sub; another owner's identifier returns404. Never log sensitive request bodies, credentials or ticket URLs.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Android",
+                "WindowsEditor"
+              ]
+            }
+          },
+          {
+            "name": "build_profile",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorize a five-minute asset capability and signed manifest",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadTicket"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured error; 401 invalid/expired authentication; 404 absent or not owned; 409 state/idempotency conflict; 413 oversized; 422 invalid input; 429 quota/rate limit (Retry-After); 503 temporary unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/avatars/reports": {
+      "post": {
+        "operationId": "reportAvatarAbuse",
+        "summary": "Create a private unauthorized-likeness/removal case",
+        "description": "Authenticated private report. An owned avatar is not required: report an identifier or case reference without disclosing whether a different user's avatar exists. A report does not grant download access. Bound/rate-limit reports and keep details out of general logs.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "description": "Owner+operation scoped key. Replays same request for 24h; changed request hash returns409."
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Create a private unauthorized-likeness/removal case",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportReceipt"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Structured error; 401 invalid/expired authentication; 404 absent or not owned; 409 state/idempotency conflict; 413 oversized; 422 invalid input; 429 quota/rate limit (Retry-After); 503 temporary unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AbuseReport"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Validate signature, issuer, audience, exp/nbf and revocation. Token sub identifies server-owned principal; job IDs never authorize."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "retryable",
+          "request_id"
+        ]
+      },
+      "GuestRegistration": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "client_instance_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "notice_version": {
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "client_instance_id",
+          "notice_version"
+        ]
+      },
+      "RefreshRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "refresh_token"
+        ]
+      },
+      "Tokens": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "access_token": {
+            "type": "string"
+          },
+          "token_type": {
+            "type": "string",
+            "const": "Bearer"
+          },
+          "expires_in": {
+            "type": "integer",
+            "const": 900
+          },
+          "refresh_token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token",
+          "token_type",
+          "expires_in",
+          "refresh_token"
+        ]
+      },
+      "Consent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "notice_version": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "remote_processing": {
+            "type": "boolean",
+            "const": true
+          },
+          "likeness_authorized": {
+            "type": "boolean",
+            "const": true
+          },
+          "adult_user_and_subject": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "notice_version",
+          "remote_processing",
+          "likeness_authorized",
+          "adult_user_and_subject"
+        ]
+      },
+      "JobCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "consent": {
+            "$ref": "#/components/schemas/Consent"
+          },
+          "source_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "source_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10485760
+          },
+          "source_media_type": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png"
+            ]
+          },
+          "contract_version": {
+            "type": "string",
+            "const": "splashmates.avatar/1.0"
+          }
+        },
+        "required": [
+          "consent",
+          "source_sha256",
+          "source_bytes",
+          "source_media_type",
+          "contract_version"
+        ]
+      },
+      "UploadTicket": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "method": {
+            "type": "string",
+            "const": "POST"
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "max_bytes": {
+            "type": "integer",
+            "maximum": 10485760
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "method",
+          "fields",
+          "expires_at",
+          "max_bytes",
+          "description"
+        ]
+      },
+      "Job": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "Created",
+              "AwaitingUpload",
+              "Queued",
+              "Generating",
+              "Processing",
+              "Validating",
+              "Ready",
+              "Failed",
+              "Cancelled",
+              "Expired"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "provider_kind": {
+            "type": "string",
+            "enum": [
+              "Mock",
+              "Real"
+            ]
+          },
+          "avatar_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Error"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "revision",
+          "created_at",
+          "updated_at",
+          "expires_at",
+          "provider_kind",
+          "avatar_id",
+          "error"
+        ]
+      },
+      "JobCreated": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "job": {
+            "$ref": "#/components/schemas/Job"
+          },
+          "upload": {
+            "$ref": "#/components/schemas/UploadTicket"
+          }
+        },
+        "required": [
+          "job",
+          "upload"
+        ]
+      },
+      "UploadComplete": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "object_version": {
+            "type": "string",
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "sha256",
+          "object_version"
+        ]
+      },
+      "Provenance": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "pipeline_revision": {
+            "type": "string"
+          },
+          "license_reference": {
+            "type": "string"
+          },
+          "processing_revision": {
+            "type": "string"
+          },
+          "consent_record_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "evaluation_only": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "provider",
+          "pipeline_revision",
+          "license_reference",
+          "processing_revision",
+          "consent_record_id",
+          "evaluation_only"
+        ]
+      },
+      "Avatar": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "job_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Unaccepted",
+              "Accepted",
+              "Deleting",
+              "Deleted",
+              "Expired"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "contract_version": {
+            "type": "string",
+            "const": "splashmates.avatar/1.0"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          }
+        },
+        "required": [
+          "id",
+          "job_id",
+          "status",
+          "created_at",
+          "expires_at",
+          "contract_version",
+          "provenance"
+        ]
+      },
+      "AvatarList": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/Avatar"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "Manifest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "contract_version": {
+            "type": "string",
+            "const": "splashmates.avatar/1.0"
+          },
+          "avatar_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "asset_revision": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "Android",
+              "WindowsEditor"
+            ]
+          },
+          "unity_version": {
+            "type": "string",
+            "const": "6000.6.8f1"
+          },
+          "urp_version": {
+            "type": "string",
+            "const": "17.6.0"
+          },
+          "build_profile": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "byte_length": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 33554432
+          },
+          "bundle_asset_name": {
+            "type": "string"
+          },
+          "height_meters": {
+            "type": "number",
+            "const": 2.4
+          },
+          "bone_map": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "contract_version",
+          "avatar_id",
+          "asset_revision",
+          "platform",
+          "unity_version",
+          "urp_version",
+          "build_profile",
+          "sha256",
+          "byte_length",
+          "bundle_asset_name",
+          "height_meters",
+          "bone_map",
+          "provenance",
+          "expires_at"
+        ]
+      },
+      "DownloadTicket": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "manifest": {
+            "$ref": "#/components/schemas/Manifest"
+          },
+          "signature_algorithm": {
+            "type": "string",
+            "const": "RS256"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "string",
+            "description": "Base64url RSA-SHA256 signature of RFC8785-canonical manifest bytes. Key pinned by trusted application update; validate before bundle parsing."
+          }
+        },
+        "required": [
+          "url",
+          "expires_at",
+          "manifest",
+          "signature_algorithm",
+          "key_id",
+          "signature"
+        ]
+      },
+      "Deletion": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "Deleting",
+              "Deleted"
+            ]
+          },
+          "requested_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "provider_erasure_confirmed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "requested_at",
+          "provider_erasure_confirmed"
+        ]
+      },
+      "AbuseReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "avatar_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "UnauthorizedLikeness",
+              "Minor",
+              "Other"
+            ]
+          },
+          "details": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "avatar_id",
+          "reason",
+          "details"
+        ]
+      },
+      "ReportReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "type": "string",
+            "const": "Received"
+          }
+        },
+        "required": [
+          "id",
+          "state"
+        ]
+      }
+    }
+  },
+  "x-proposed-defaults": {
+    "ticket_seconds": 300,
+    "source_ttl_hours": 24,
+    "unaccepted_avatar_ttl_hours": 24,
+    "active_jobs_per_owner": 1,
+    "new_jobs_per_owner_per_day": 3,
+    "max_accepted_avatars": 5,
+    "status_requests_per_owner_per_minute": 60
+  },
+  "x-notes": [
+    "Signed POST upload policies enforce max size, exact key/type/checksum. Seal immutable version before queueing.",
+    "Regenerate by creating a new job with fresh consent and source photo after cleanup.",
+    "Network cancellation differs from confirmed job cancellation.",
+    "Cancellation/deletion terminal guards apply to all queued or late provider results.",
+    "Mock provenance is evaluation_only and never proves personalized likeness.",
+    "Source retention, no-training provider agreement, worker licensing, age/market policies and privacy review remain prerequisites.",
+    "No deployments, provider purchase, real-photo upload or production code authorized by this document."
+  ]
+}
+
