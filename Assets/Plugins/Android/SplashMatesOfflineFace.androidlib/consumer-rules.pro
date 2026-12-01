@@ -1,0 +1,2 @@
+-keep class com.asnaugames.splashmates.offlineface.OfflineFaceBridge { public static *; }
+-keep class com.asnaugames.splashmates.offlineface.PhotoPickerActivity { *; }

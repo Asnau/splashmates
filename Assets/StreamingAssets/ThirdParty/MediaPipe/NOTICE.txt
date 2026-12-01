@@ -1,0 +1,12 @@
+SplashMates offline face landmark prototype
+
+MediaPipe Tasks Vision 0.10.32, The MediaPipe Authors, Apache License 2.0.
+Official pinned source: https://github.com/google-ai-edge/mediapipe/tree/v0.10.32
+The unmodified Google FaceLandmarker float16/version1 bundle is included.
+Its face detector, Face Mesh V2 and Blendshape V2 model cards identify Apache 2.0.
+Original license is in LICENSE.txt; exact sources and SHA256 are in SOURCE_MANIFEST.json.
+MediaPipe and native runtime dependencies retain their respective third-party licenses.
+
+The JNI bridge and SplashMates UI are game integration code, not Google sample code.
+Landmark measurements are not facial identification or personalized 3D reconstruction.
+No photograph, identity embedding or user facial measurements belong in these notices.

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "approvedScope": "User-approved Phase11.1B local landmarks only",
+  "sdk": {
+    "coordinate": "com.google.mediapipe:tasks-vision:0.10.32",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/mediapipe/tasks-vision/0.10.32/tasks-vision-0.10.32.aar",
+    "bytes": 19656750,
+    "sha256": "d6e69475707d07a24478e9ff00c437c48c9a834ffb04d4e6e0ba907defa87777",
+    "manifestMinSdk": 24,
+    "arm64LoadSegmentAlignment": 16384
+  },
+  "model": {
+    "url": "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+    "bytes": 3758596,
+    "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+    "files": [
+      "face_detector.tflite",
+      "face_landmarks_detector.tflite",
+      "face_blendshapes.tflite",
+      "geometry_pipeline_metadata_landmarks.binarypb"
+    ],
+    "license": "Apache-2.0; code and individual model cards recorded below"
+  },
+  "sources": [
+    "https://github.com/google-ai-edge/mediapipe/blob/v0.10.32/LICENSE",
+    "https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Face%20Mesh%20V2.pdf",
+    "https://storage.googleapis.com/mediapipe-assets/Model%20Card%20Blendshape%20V2.pdf",
+    "https://storage.googleapis.com/mediapipe-assets/MediaPipe%20BlazeFace%20Model%20Card%20(Short%20Range).pdf"
+  ],
+  "privacy": "Bundled development downloads only. No runtime network requests, source photograph persistence or reconstruction/recognition embeddings.",
+  "limitations": "Artifact inspection is not proof of physical Android inference, transitive compatibility or likeness."
+}

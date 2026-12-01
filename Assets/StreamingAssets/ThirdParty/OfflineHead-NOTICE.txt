@@ -1,0 +1,17 @@
+SplashMates offline personalized head derivative
+
+The prepared template combines a derivative of Microsoft Rocketbox Male_Adult_01
+(MIT license, see Rocketbox-LICENSE.txt) with landmark correspondences based on
+canonical mesh data in the already bundled Google FaceLandmarker v1 task.
+MediaPipe canonical data is governed by Apache License 2.0; see MediaPipe/LICENSE.txt,
+MediaPipe/NOTICE.txt and MediaPipe/SOURCE_MANIFEST.json for pinned source details.
+
+Preparation modifies the Rocketbox head mesh by subdivision, vertex correspondence
+and an additional face material region. It preserves the original rig and body.
+The MediaPipe canonical geometry is normalized and used for correspondences only.
+No FLAME, MICA, DECA, face recognition model or additional neural weights are used.
+
+Integration and mesh preparation: SplashMates, November 2026.
+Photo-derived geometry and textures are generated locally from the player's
+explicitly authorized selection. No player photograph is part of this distribution.
+The single-photo estimate does not guarantee identity likeness or unseen profile accuracy.
