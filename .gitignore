@@ -23,6 +23,13 @@
 /[Uu]ser[Ss]ettings/
 *.log
 
+# Local scene recovery, assistant preferences and personal reference photograph
+/Assets/_Recovery/
+/Assets/_Recovery.meta
+/ProjectSettings/Packages/com.unity.ai.assistant/
+/Assets/_Project/Textures/20260808_211209.jpg
+/Assets/_Project/Textures/20260808_211209.jpg.meta
+
 # By default unity supports Blender asset imports, *.blend1 blender files do not need to be commited to version control.
 *.blend1
 *.blend1.meta
