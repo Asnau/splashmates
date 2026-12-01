@@ -1,0 +1,49 @@
+﻿{
+    "repository":  "https://github.com/microsoft/Microsoft-Rocketbox",
+    "commit":  "0943055db6ec570bcef9f2c8b41c9e5467c808f9",
+    "license":  "MIT",
+    "files":  [
+                  {
+                      "source":  "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/LICENSE.md",
+                      "localPath":  "Assets/ThirdParty/Rocketbox/LICENSE.md",
+                      "bytes":  1066,
+                      "sha256":  "17474E386E0B9E1A700CC3D06B2B0882A2C376D9C6B49C7F8274409B8F8D2352"
+                  },
+                  {
+                      "source":  "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Adults/Male_Adult_01/Export/Male_Adult_01.fbx",
+                      "localPath":  "Assets/ThirdParty/Rocketbox/Models/Male_Adult_01.fbx",
+                      "bytes":  521472,
+                      "sha256":  "8D1EDB51B4DC3427AE2456F4407FC105532C145DD019E53CD42BAB31CC948A29"
+                  },
+                  {
+                      "source":  "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Adults/Male_Adult_01/Textures/m002_body_color.tga",
+                      "localPath":  "Assets/ThirdParty/Rocketbox/Textures/m002_body_color.tga",
+                      "bytes":  12582956,
+                      "sha256":  "6A048A6B2140A1F5293798CA286BE64FD0DE6D79572E1273FF5765BD578F463F"
+                  },
+                  {
+                      "source":  "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Adults/Male_Adult_01/Textures/m002_head_color.tga",
+                      "localPath":  "Assets/ThirdParty/Rocketbox/Textures/m002_head_color.tga",
+                      "bytes":  12582956,
+                      "sha256":  "F5B64E4894930D438F7C419C3C9D0BBA1F95FA4DE9AF078B762EA55BFCA1AB85"
+                  },
+                  {
+                      "source":  "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Adults/Male_Adult_01/Textures/m002_opacity_color.tga",
+                      "localPath":  "Assets/ThirdParty/Rocketbox/Textures/m002_opacity_color.tga",
+                      "bytes":  16777260,
+                      "sha256":  "53818D3F45519451EDD2BC60D6E59CD4057ECD381827463C5503DA0439D0A5CF"
+                  },
+                  {
+                      "source":  "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Animations/all_animations_max_motextr_static/m_idle_breathe_01.max.fbx",
+                      "localPath":  "Assets/ThirdParty/Rocketbox/Animations/Idle.fbx",
+                      "bytes":  1397280,
+                      "sha256":  "281735704260D96E882D13E3C77D0EDE00ED5D2E40805CD305000B3E5CBB1090"
+                  },
+                  {
+                      "source":  "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Animations/all_animations_max_motextr_xy/m_walk_neutral.max.fbx",
+                      "localPath":  "Assets/ThirdParty/Rocketbox/Animations/Walk.fbx",
+                      "bytes":  958512,
+                      "sha256":  "93089851A370E3A117A6BD04C002815F7133FCE41C6271E9EB448CA1228B154F"
+                  }
+              ]
+}
